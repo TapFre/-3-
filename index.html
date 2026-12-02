@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D-печать · Себестоимость и цена продажи</title>
+<style>
+:root{
+ --bg:#070b10;--panel:#0e141c;--panel2:#0a111a;--line:#1e2a38;--line2:#223047;
+ --text:#e8eef6;--muted:#8ca0b8;--dim:#5b7089;
+ --cyan:#22d3ee;--violet:#a78bfa;--amber:#fbbf24;--pink:#f472b6;--green:#34d399;--red:#f87171;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+ margin:0;background:var(--bg) radial-gradient(1100px 560px at 85% -8%,rgba(34,211,238,.08),transparent),
+ radial-gradient(900px 520px at -8% 22%,rgba(167,139,250,.07),transparent);
+ color:var(--text);font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(12px,4vw,24px)}
+header{border-bottom:1px solid var(--line);background:rgba(7,11,16,.8)}
+.hrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,var(--cyan),var(--violet));color:#071018;font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+h1{font-size:clamp(1.15rem,3.6vw,1.55rem);margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:.82rem;margin:2px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:.92rem;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#071018}
+.btn.primary:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;border:1px solid #2a3a52;color:#c7d5e6}
+.btn.mini{padding:7px 11px;font-size:.8rem;border-radius:9px}
+.btn.danger{background:transparent;border:1px solid #7f1d1d;color:var(--red)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+main{padding-bottom:36px}
+.grid{display:grid;gap:16px;margin-top:18px}
+@media(min-width:980px){.grid{grid-template-columns:1.15fr .95fr;align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.6vw,22px)}
+.card h2{font-size:.85rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;color:var(--text);
+ padding:10px 12px;font-size:.95rem;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+.row{display:grid;gap:10px}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:380px){.r3{grid-template-columns:1fr}}
+.sect{margin:18px 0 12px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.hint{font-size:.75rem;color:var(--dim);margin-top:5px}
+input[type=range]{padding:0;height:26px;accent-color:var(--cyan);background:transparent;border:0;box-shadow:none}
+/* результат */
+.sticky{position:sticky;top:14px}
+.big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:800;font-size:clamp(1.9rem,6vw,2.6rem);
+ background:linear-gradient(135deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15}
+.big small{font-size:.45em;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font-size:.72rem;color:var(--muted);border:1px solid var(--line2);padding:3px 9px;border-radius:999px;white-space:nowrap}
+.bd{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.bd .r{display:grid;grid-template-columns:118px 1fr 88px;align-items:center;gap:10px;font-size:.85rem}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;min-width:3%}
+.bd .l{color:var(--muted);white-space:nowrap}
+.val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:right;white-space:nowrap}
+@media(max-width:640px){.bd .r{grid-template-columns:108px 1fr 78px;font-size:.78rem}}
+.batch{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;font-size:.85rem;color:var(--muted);margin:12px 0}
+.batch b{color:var(--text)}
+.sale{margin-top:14px;border:1px solid var(--line2);border-radius:14px;padding:14px 16px;
+ background:linear-gradient(180deg,rgba(34,211,238,.06),rgba(167,139,250,.05))}
+.sale .l2{font-size:.8rem;color:var(--muted)}
+.profit{color:var(--green);font-weight:700}
+.profit.neg{color:var(--red)}
+.note{font-size:.78rem;color:var(--dim);margin-top:8px}
+/* сохранённые */
+.saved-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);
+ border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.si-name{font-weight:700;word-break:break-word}
+.si-meta{color:var(--muted);font-size:.82rem;flex:1 1 200px;min-width:0}
+.si-meta .mono{color:var(--text)}
+.empty{color:var(--dim);font-size:.9rem;padding:8px 0}
+details.howto{margin-top:16px}
+details.howto summary{cursor:pointer;color:var(--cyan);font-size:.9rem;font-weight:600;padding:10px 0}
+details.howto .card{margin-top:8px}
+details.howto p{margin:6px 0;font-size:.88rem;color:var(--muted)}
+details.howto code{color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+footer{color:var(--dim);text-align:center;padding:20px;font-size:.8rem;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap hrow">
+  <div class="brand">
+   <div class="logo">3D</div>
+   <div>
+    <h1>Себестоимость 3D-печати</h1>
+    <p class="sub">расчёт затрат и предполагаемой цены продажи напечатанных моделей</p>
+   </div>
+  </div>
+  <div class="actions">
+   <button class="btn primary" id="btnSave">💾 Сохранить расчёт</button>
+   <button class="btn ghost" id="btnReset">Сбросить</button>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="grid">
+
+  <!-- ===== ПАРАМЕТРЫ ===== -->
+  <div class="card">
+   <h2>Параметры</h2>
+   <div class="field">
+    <label for="m_name">Название модели</label>
+    <input id="m_name" type="text" placeholder="например, Ваза «Спираль»">
+   </div>
+
+   <div class="sect">Принтер и материал</div>
+   <div class="field">
+    <label for="sel_printer">Принтер (пресет подставит цену, мощность и ресурс)</label>
+    <select id="sel_printer"></select>
+   </div>
+   <div class="row r3">
+    <div class="field"><label for="pr_price">Цена принтера, ₽</label><input id="pr_price" type="number" min="0" step="500"></div>
+    <div class="field"><label for="pr_power">Мощность, Вт</label><input id="pr_power" type="number" min="0" step="10"></div>
+    <div class="field"><label for="pr_res">Ресурс, ч</label><input id="pr_res" type="number" min="1" step="100"></div>
+   </div>
+   <div class="row r2">
+    <div class="field">
+     <label for="sel_mat">Материал</label>
+     <select id="sel_mat"></select>
+    </div>
+    <div class="field"><label for="mat_price">Цена материала, ₽/кг</label><input id="mat_price" type="number" min="0" step="50"></div>
+   </div>
+
+   <div class="sect">Печать</div>
+   <div class="row r2">
+    <div class="field"><label for="weight">Вес всей печати (с поддержками), г</label><input id="weight" type="number" min="0" step="1"></div>
+    <div class="field"><label for="qty">Фигурок в одной печати, шт</label><input id="qty" type="number" min="1" step="1"></div>
+   </div>
+   <p class="hint">Вес и время указывайте сразу для всей пластины — слайсер считает все фигурки вместе. Результат покажется и за одну фигурку, и за всю печать.</p>
+   <div class="row r2">
+    <div class="field"><label for="t_h">Время печати, ч</label><input id="t_h" type="number" min="0" step="0.5"></div>
+    <div class="field"><label for="t_m">и минут</label><input id="t_m" type="number" min="0" max="59" step="1"></div>
+   </div>
+   <div class="row r2">
+    <div class="field"><label for="defect">Брак и перепечатки, %</label><input id="defect" type="number" min="0" max="100" step="1"></div>
+    <div class="field"><label for="cons">Расходники за печать, ₽</label><input id="cons" type="number" min="0" step="5"></div>
+   </div>
+   <p class="hint">Брак увеличивает пластик, энергию, амортизацию и расходники (перепечатки). Расходники — один раз на печать: клей, износ сопла, PTFE-трубка, скребок и т. п.</p>
+
+   <div class="sect">Работа и энергия</div>
+   <div class="row r2">
+    <div class="field"><label for="post_min">Постобработка, мин/фигурку</label><input id="post_min" type="number" min="0" step="5"></div>
+    <div class="field"><label for="rate">Ставка работы, ₽/ч</label><input id="rate" type="number" min="0" step="25"></div>
+   </div>
+   <div class="field"><label for="tariff">Тариф электроэнергии, ₽/кВт·ч</label><input id="tariff" type="number" min="0" step="0.1"></div>
+
+   <div class="sect">Цена продажи</div>
+   <div class="field">
+    <label for="margin">Наценка, % (к себестоимости)</label>
+    <input id="margin_r" type="range" min="0" max="300" step="5">
+    <input id="margin" type="number" min="0" max="500" step="5" style="margin-top:8px">
+    <p class="hint">Цена = себестоимость × (1 + наценка). 100 % — двойная цена, типично для хендмейда.</p>
+   </div>
+  </div>
+
+  <!-- ===== РЕЗУЛЬТАТ ===== -->
+  <div class="card sticky">
+   <h2>Себестоимость</h2>
+   <div class="chips" id="r_meta"></div>
+   <div class="big"><span id="r_cost">0</span> <small>₽ / фигурка</small></div>
+   <div class="bd">
+    <div class="r"><span class="l">🧵 Филамент</span><div class="bar"><span id="b_fil"></span></div><span class="val" id="v_fil">0</span></div>
+    <div class="r"><span class="l">⚡ Энергия</span><div class="bar"><span id="b_en"></span></div><span class="val" id="v_en">0</span></div>
+    <div class="r"><span class="l">🔧 Амортизация</span><div class="bar"><span id="b_dep"></span></div><span class="val" id="v_dep">0</span></div>
+    <div class="r"><span class="l">🧑‍🏭 Работа</span><div class="bar"><span id="b_work"></span></div><span class="val" id="v_work">0</span></div>
+    <div class="r"><span class="l">🧴 Расходники</span><div class="bar"><span id="b_cons"></span></div><span class="val" id="v_cons">0</span></div>
+   </div>
+   <div class="batch" id="r_batch" hidden>Вся печать: <b id="r_batch_n"></b> <span id="r_batch_w">фигурок</span> · себестоимость <b class="mono" id="r_batch_c"></b> ₽</div>
+   <p class="note">Разбивка и цена — на 1 фигурку. Брак учтён в пластике, энергии, амортизации и расходниках (перепечатки); работа — по готовым фигуркам.</p>
+
+   <div class="sale">
+    <div class="l2" id="r_margin_l">Цена продажи · наценка 100 %</div>
+    <div class="big"><span id="r_price">0</span> <small>₽ / фигурка</small></div>
+    <p class="l2">Прибыль: <span class="profit" id="r_profit">0</span> с фигурки</p>
+    <p class="l2" id="r_batch2" hidden>Вся печать: цена <b class="mono" id="r_batch_p"></b> ₽ · прибыль <b class="mono" id="r_batch_pr"></b> ₽</p>
+   </div>
+  </div>
+ </div>
+
+ <!-- ===== СОХРАНЁННЫЕ ===== -->
+ <div class="card" style="margin-top:16px">
+  <h2>Сохранённые расчёты</h2>
+  <div id="savedList"></div>
+ </div>
+
+ <details class="howto">
+  <summary>Как считаем — формулы</summary>
+  <div class="card">
+   <p>Печать нескольких фигурок на одной пластине — это одна печать: вес и время слайсер даёт сразу для всех вместе.</p>
+   <p>• Филамент: <code>вес всей печати (кг) × цена (₽/кг) × (1 + брак)</code></p>
+   <p>• Электроэнергия: <code>мощность (кВт) × время (ч) × тариф × (1 + брак)</code></p>
+   <p>• Амортизация: <code>цена принтера ÷ ресурс (ч) × время (ч) × (1 + брак)</code> — «стоимость часа работы принтера»</p>
+   <p>• Расходники: <code>сумма × (1 + брак)</code> — один раз на печать</p>
+   <p>• Работа: <code>постобработка (ч) × ставка (₽/ч) × кол-во фигурок</code></p>
+   <p>• Фигурка: <code>вся печать ÷ кол-во фигурок</code>; цена фигурки = <code>себестоимость × (1 + наценка %)</code>; вся печать = цена фигурки × кол-во</p>
+   <p>Вес и время берите из слайсера для всей пластины (Cura/OrcaSlicer показывают их сразу, с поддержками). Мощность принтера — средняя за печать, а не пик блока питания.</p>
+  </div>
+ </details>
+ </main>
+
+<footer class="wrap">Статическая страница — работает офлайн, расчёты хранятся только в вашем браузере (localStorage)</footer>
+
+<script>
+'use strict';
+var LS_SAVED='c3d_saved_v1', LS_DRAFT='c3d_draft_v1';
+var PRINTERS=[
+ {id:'bambu',name:'Bambu Lab P1S / P1X',price:85000,power:120,res:5000},
+ {id:'ender',name:'Creality Ender-3 V3',price:32000,power:150,res:4000},
+ {id:'kobra',name:'Anycubic Kobra 3',price:38000,power:150,res:4000},
+ {id:'neptune',name:'Elegoo Neptune 4 Pro',price:40000,power:150,res:4000},
+ {id:'kobrax',name:'Anycubic Kobra X',price:30000,power:130,res:5000},
+ {id:'k1c',name:'Creality K1C',price:40900,power:160,res:5000},
+ {id:'custom',name:'Свой принтер…',custom:true}
+];
+var MATERIALS=[
+ {id:'pla',name:'PLA',price:1200},
+ {id:'pla-silk',name:'PLA Silk / металлик',price:1900},
+ {id:'petg',name:'PETG',price:1500},
+ {id:'abs',name:'ABS / ASA',price:1800},
+ {id:'tpu',name:'TPU (гибкий)',price:2400},
+ {id:'custom',name:'Свой материал…',custom:true}
+];
+var DEFAULTS={m_name:'Моя модель',sel_printer:'bambu',pr_price:85000,pr_power:120,pr_res:5000,
+ sel_mat:'pla',mat_price:1200,weight:150,t_h:4,t_m:0,qty:4,post_min:15,rate:400,defect:5,cons:15,tariff:6.5,margin:100};
+var COLORS={fil:'#22d3ee',en:'#fbbf24',dep:'#a78bfa',work:'#f472b6',cons:'#34d399'};
+var $=function(id){return document.getElementById(id)};
+function num(id){var v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:0}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function money(x){return new Intl.NumberFormat('ru-RU').format(Math.round(x||0))}
+function sm(x){x=x||0;if(x>=100)return money(x);var d=x>=10?1:2;return new Intl.NumberFormat('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:d}).format(x)}
+function fillSelect(sel,items){sel.innerHTML='';items.forEach(function(p){var o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.appendChild(o)})}
+function plural(n,one,few,many){n=Math.abs(Math.round(n))%100;var d=n%10;if(n>10&&n<20)return many;if(d>1&&d<5)return few;if(d===1)return one;return many}
+function setInputs(d){for(var k in d){var el=$(k);if(el)el.value=d[k]}}
+function getInputs(){var d={};for(var k in DEFAULTS){d[k]=$(k).value}return d}
+
+function readState(){
+ var pr=PRINTERS.filter(function(p){return p.id===$('sel_printer').value})[0]||{name:'принтер'};
+ var mt=MATERIALS.filter(function(m){return m.id===$('sel_mat').value})[0]||{name:'материал'};
+ var q=Math.max(1,Math.round(num('qty'))||1);
+ return {name:$('m_name').value.trim()||'Без названия',printer:pr.name,mat:mt.name,
+  pricePr:num('pr_price'),power:num('pr_power'),res:num('pr_res'),
+  priceMat:num('mat_price'),weight:num('weight'),
+  hours:num('t_h')+num('t_m')/60,qty:q,post:num('post_min')/60,rate:num('rate'),
+  defect:num('defect'),cons:num('cons'),tariff:num('tariff'),margin:num('margin')};
+}
+function calc(s){
+ var k=1+s.defect/100,q=s.qty,h=s.hours;
+ var fil=s.weight/1000*s.priceMat*k;
+ var en=s.power/1000*h*s.tariff*k;
+ var dep=(s.res>0?s.pricePr/s.res*h*k:0);
+ var work=s.post*s.rate*q;
+ var cons=s.cons*k;
+ var total=fil+en+dep+work+cons;
+ var per=total/q;
+ var price=Math.round(per*(1+s.margin/100));
+ return {fil:fil,en:en,dep:dep,work:work,cons:cons,total:total,per:per,
+  price:price,profit:price-per,batchPrice:price*q,batchProfit:(price-per)*q};
+}
+
+var draftTimer=null;
+function scheduleDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(function(){try{localStorage.setItem(LS_DRAFT,JSON.stringify(getInputs()))}catch(e){}},300)}
+function recalc(){
+ var s=readState(),c=calc(s);
+ $('r_meta').innerHTML=[s.printer,s.mat,Math.floor(s.hours)+' ч '+Math.round((s.hours%1)*60)+' м',s.weight+' г',s.qty+' шт']
+  .map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join('');
+ $('r_cost').textContent=sm(c.per);
+ var q=s.qty;
+ $('v_fil').textContent=sm(c.fil/q)+' ₽';$('v_en').textContent=sm(c.en/q)+' ₽';$('v_dep').textContent=sm(c.dep/q)+' ₽';
+ $('v_work').textContent=sm(c.work/q)+' ₽';$('v_cons').textContent=sm(c.cons/q)+' ₽';
+ var comps=[['b_fil',c.fil/q],['b_en',c.en/q],['b_dep',c.dep/q],['b_work',c.work/q],['b_cons',c.cons/q]];
+ var mx=Math.max.apply(null,comps.map(function(x){return x[1]}).concat([1]));
+ var map={b_fil:'fil',b_en:'en',b_dep:'dep',b_work:'work',b_cons:'cons'};
+ comps.forEach(function(p){var b=$(p[0]);b.style.width=(p[1]/mx*100)+'%';b.style.background=COLORS[map[p[0]]]});
+ $('r_batch').hidden=s.qty<=1;
+ $('r_batch_n').textContent=s.qty;
+ $('r_batch_w').textContent=plural(s.qty,'фигурка','фигурки','фигурок');
+ $('r_batch_c').textContent=money(c.total);
+ $('r_margin_l').textContent='Цена продажи · наценка '+sm(s.margin)+' %';
+ $('r_price').textContent=money(c.price);
+ var pr=$('r_profit');
+ pr.textContent=money(c.profit)+' ₽';
+ pr.className='profit'+(c.profit<0?' neg':'');
+ $('r_batch2').hidden=s.qty<=1;
+ $('r_batch_p').textContent=money(c.batchPrice);
+ $('r_batch_pr').textContent=money(c.batchProfit);
+}
+
+function renderSaved(){
+ var list=[];
+ try{list=JSON.parse(localStorage.getItem(LS_SAVED)||'[]')}catch(e){}
+ var box=$('savedList');
+ if(!list.length){box.innerHTML='<p class="empty">Пока пусто — заполните параметры и нажмите «Сохранить расчёт».</p>';return}
+ box.innerHTML=list.map(function(it){
+  return '<div class="saved-item"><span class="si-name">'+esc(it.name)+'</span>'+
+   '<span class="si-meta">'+new Date(it.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+
+   ' · себестоимость <span class="mono">'+money(it.data&&it.data.r_cost_cache||0)+'</span></span>'+
+   '<button class="btn mini primary" data-load="'+it.id+'">Загрузить</button>'+
+   '<button class="btn mini danger" data-del="'+it.id+'">✕</button></div>';
+ }).join('');
+}
+$('savedList').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ var list=[];try{list=JSON.parse(localStorage.getItem(LS_SAVED)||'[]')}catch(err){}
+ var id=Number(b.getAttribute('data-load')||b.getAttribute('data-del'));
+ if(b.hasAttribute('data-load')){
+  var it=list.filter(function(x){return x.id===id})[0];
+  if(it){setInputs(it.data);recalc();window.scrollTo({top:0,behavior:'smooth'})}
+ }else{
+  list=list.filter(function(x){return x.id!==id});
+  localStorage.setItem(LS_SAVED,JSON.stringify(list));renderSaved();
+ }
+});
+
+$('btnSave').addEventListener('click',function(){
+ var s=readState(),c=calc(s),list=[];
+ try{list=JSON.parse(localStorage.getItem(LS_SAVED)||'[]')}catch(e){}
+ list.unshift({id:Date.now(),name:s.name,at:Date.now(),data:Object.assign(getInputs(),{r_cost_cache:Math.round(c.per)})});
+ if(list.length>50)list.length=50;
+ localStorage.setItem(LS_SAVED,JSON.stringify(list));
+ renderSaved();
+ var b=$('btnSave'),t=b.textContent;b.textContent='Сохранено ✓';setTimeout(function(){b.textContent=t},1200);
+});
+$('btnReset').addEventListener('click',function(){
+ setInputs(DEFAULTS);$('margin_r').value=DEFAULTS.margin;
+ try{localStorage.removeItem(LS_DRAFT)}catch(e){}
+ recalc();
+});
+$('sel_printer').addEventListener('change',function(){
+ var that=this;
+ var p=PRINTERS.filter(function(x){return x.id===that.value})[0];
+ if(p&&!p.custom){$('pr_price').value=p.price;$('pr_power').value=p.power;$('pr_res').value=p.res}
+ recalc();scheduleDraft();
+});
+$('sel_mat').addEventListener('change',function(){
+ var that=this,m=MATERIALS.filter(function(x){return x.id===that.value})[0];
+ if(m&&!m.custom)$('mat_price').value=m.price;
+ recalc();scheduleDraft();
+});
+$('margin_r').addEventListener('input',function(){$('margin').value=this.value;recalc();scheduleDraft()});
+$('margin').addEventListener('input',function(){var v=num('margin');$('margin_r').value=Math.max(0,Math.min(300,v));recalc();scheduleDraft()});
+Array.prototype.forEach.call(document.querySelectorAll('input:not([type=range])'),function(el){
+ el.addEventListener('input',function(){recalc();scheduleDraft()});
+});
+
+fillSelect($('sel_printer'),PRINTERS);
+fillSelect($('sel_mat'),MATERIALS);
+setInputs(DEFAULTS);
+try{
+ var d=JSON.parse(localStorage.getItem(LS_DRAFT)||'null');
+ if(d&&typeof d==='object')setInputs(d);
+}catch(e){}
+$('margin_r').value=num('margin');
+recalc();
+renderSaved();
+</script>
+</body>
+</html>
